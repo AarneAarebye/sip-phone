@@ -69,7 +69,19 @@ Record pass or fail for each line. Needs a FRITZ!Box with an IP telephone and TR
 
 49. VPN entry missing in System Settings (seen on the iMac): the VPN pane only lists a configuration once the system extension is approved. Check System Settings > General > Login Items & Extensions > **Network Extensions** and switch SIP Phone's extension on. After that, start the VPN from the app while away from home (e.g. on the guest network); the "FRITZ!Box" entry then appears under Network > VPN & Filters. Result on the iMac: after enabling the extension there, the VPN worked.
 
-50. Certificate mismatch: at home, make the pin wrong (replace or reset the box, or change the stored pin), then start the app, and also switch Wi-Fi off and on while it runs. The popover shows "Offline: The FRITZ!Box certificate doesn’t match the pinned certificate…" in full, naming Settings > Forget pinned certificate (with the VPN error appended if the VPN could not start). Click Forget pinned certificate: the app reconnects, the VPN is off, and the phone book loads. On a network with another FRITZ!Box, the VPN starts and the app connects without keeping that message. Not yet run.
+50. Certificate mismatch (run on a Mac at home). Not yet run.
+    1. Quit SIP Phone and store a wrong pin. The first `read` must print a 64-character value; if it prints nothing or is denied (macOS may ask to let Terminal access other apps' data), stop here.
+
+       ```
+       PREFS=~/Library/Containers/com.aarneaarebye.sipphone/Data/Library/Preferences/com.aarneaarebye.sipphone
+       defaults read "$PREFS" tr064CertFingerprint
+       defaults write "$PREFS" tr064CertFingerprint -string "$(printf '0%.0s' {1..64})"
+       defaults read "$PREFS" tr064CertFingerprint   # zeros
+       ```
+    2. Start the app and open the popover. Within about a minute (the VPN is tried first) it shows "Offline: The FRITZ!Box certificate doesn’t match the pinned certificate. If you replaced or reset your box, go to Settings > Forget pinned certificate. Don’t do this on other networks." in full, with "(VPN: …)" appended if the VPN could not start.
+    3. With the app running, switch Wi-Fi off and on again: "Connecting…" may show briefly, then the message returns.
+    4. Click Settings > Forget pinned certificate. Within about 30 seconds the status is "Connected", the VPN is off, the phone books load and the certificate shows as pinned. If this fails, quit the app and run `defaults delete "$PREFS" tr064CertFingerprint`.
+    5. Optional, with the correct pin: on a network with a different FRITZ!Box the VPN starts and the app connects without keeping the message. Do not click Forget pinned certificate there.
 
 ### Collecting call diagnostics
 
