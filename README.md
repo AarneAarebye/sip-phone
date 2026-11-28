@@ -6,12 +6,14 @@ A macOS menu bar SIP phone for a FRITZ!Box. It registers as an IP telephone on t
 
 Targets: macOS 14 or later, universal binary (arm64 and x86_64, so Apple Silicon and Intel Macs). Bundle ids: `com.aarneaarebye.sipphone` (app) and `com.aarneaarebye.sipphone.PacketTunnel` (VPN system extension). Team ID: `LKF7C4WS72`.
 
-## Features (v1)
+## Features
 
 - SIP registration with the FRITZ!Box, outgoing and incoming calls, mute, DTMF.
 - Incoming call notifications with Answer and Decline; the caller is looked up in all FRITZ!Box phone books (merged). The called number is shown when the FRITZ!Box sends it (best effort, depends on the SIP headers).
 - Phone books can be switched on or off individually in Settings (off: hidden in Contacts and not used for caller names); the Contacts tab has a phone book filter.
 - Call history from the FRITZ!Box call list (TR-064), including missed calls and fax calls.
+- Phone book editing: add, edit, delete, move and copy contacts (needs a TR-064 user with the right to do so), with a CSV backup offered before the first change to a book.
+- CSV export of contacts and of the call history, which can be filtered by name, number and period.
 - Contacts cached locally; cached contacts are used when the FRITZ!Box cannot be reached.
 - WireGuard VPN for use away from home: started automatically when the FRITZ!Box cannot be reached, stopped automatically when the Mac is back home. By default only home-network traffic uses it.
 - Keypad tones are sent as in-band audio by default, the only method that reaches the phone on the FRITZ!Box 6591 Cable; RFC 2833 and SIP INFO can be selected in Settings > Diagnostics.
@@ -23,7 +25,7 @@ Targets: macOS 14 or later, universal binary (arm64 and x86_64, so Apple Silicon
 - `PacketTunnel/`: the WireGuard packet tunnel provider, packaged as a system extension.
 - `Packages/PhoneKit/`: Swift package with the logic (`PhoneCore`, `FritzTR064`, `SIPEngine`, `PJBridge`, `VPN`, `SystemAdapters`) and the dev tools `fritzdump` and `siptool`.
 - `Packages/WireGuardKit/`: vendored copy of WireGuardKit from wireguard-apple (MIT). Upstream no longer resolves with Xcode 27, so it is copied here. Its Go bridge is built with the local Go toolchain through a make target.
-- `scripts/build-pjsip.sh`: builds the PJSIP xcframework. `scripts/release.sh`: signed, notarized release build.
+- `scripts/build-pjsip.sh`: builds the PJSIP xcframework. `scripts/build.sh`: local development build with unit tests. `scripts/release.sh`: signed, notarized release build.
 - `docs/`: design spec and plan (`docs/superpowers/`), `docs/MANUAL_TEST.md`, and [docs/RELEASE.md](docs/RELEASE.md) (signing, notarization and distribution).
 
 ## Build
@@ -57,7 +59,7 @@ The app icon lives in `App/Assets.xcassets/AppIcon.appiconset` (all macOS sizes,
 
 The VPN is a WireGuard connection implemented as a macOS system extension, which is what Developer ID distribution requires. By default it is a split tunnel: the app replaces the config's AllowedIPs with the home network (the /24 of the WireGuard Address, or the "Home network (CIDR)" setting) and the tunnel's DNS answers only for `fritz.box`, so the Mac's other traffic keeps its normal route. The app stops its own tunnel when the FRITZ!Box answers over Wi-Fi/Ethernet without the VPN (two checks 3 s apart, every 20 s and after network changes; never during a call). On first start macOS asks you to approve the extension in System Settings > General > Login Items & Extensions > Network Extensions. The WireGuard configuration is pasted into Settings and stored in the Keychain; the app hands it to the extension when the tunnel starts, it is never stored in the VPN settings. Calls away from home need the VPN. Quitting the app stops it. Starting the VPN entry in macOS System Settings by hand fails with "Start the VPN in SIP Phone": only the app can hand over the configuration.
 
-Status: the system extension activation has not yet been exercised on a real system, because that needs the provisioning profiles above.
+Status: the VPN has been tested on a MacBook Pro against a FRITZ!Box 6591 Cable (automatic start and stop, calls with audio in both directions, sleep and wake; builds 0.3.1 and 0.3.2, see `docs/MANUAL_TEST.md`). It also worked on the Intel iMac once the extension was enabled.
 
 ## FRITZ!Box prerequisites
 
@@ -70,7 +72,7 @@ The FRITZ!Box typically has several phone numbers, including a fax number. Outgo
 ## Behaviour notes
 
 - The Mac only rings while it is awake. While on AC power the app holds a no-idle-sleep assertion (can be switched off in Settings). Calls missed during sleep appear in History after wake.
-- The FRITZ!Box TLS certificate is pinned on first use. The pin is also how the app recognises your own FRITZ!Box at home: another FRITZ!Box (for example on a visited network) counts as "not at home" and the VPN is started. After replacing or resetting your FRITZ!Box, click "Forget pinned certificate" in Settings; until then the app reports "The FRITZ!Box certificate has changed…" or keeps starting the VPN at home. The app is sandboxed, so a plain `defaults delete com.aarneaarebye.sipphone …` does not reach its preferences; from Terminal, quit the app and run `defaults delete ~/Library/Containers/com.aarneaarebye.sipphone/Data/Library/Preferences/com.aarneaarebye.sipphone tr064CertFingerprint`.
+- The FRITZ!Box TLS certificate is pinned on first use. The pin is also how the app recognises your own FRITZ!Box at home: another FRITZ!Box (for example on a visited network) counts as "not at home" and the VPN is started. After replacing or resetting your FRITZ!Box, click "Forget pinned certificate" in Settings; until then the app keeps starting the VPN at home, and when it cannot connect it reports that the certificate does not match the pinned one (the phone book notice says it has changed). The app is sandboxed, so a plain `defaults delete com.aarneaarebye.sipphone …` does not reach its preferences; from Terminal, quit the app and run `defaults delete ~/Library/Containers/com.aarneaarebye.sipphone/Data/Library/Preferences/com.aarneaarebye.sipphone tr064CertFingerprint`.
 - Microphone access is required for calls.
 
 ## Dev tools
@@ -84,9 +86,9 @@ Run from `Packages/PhoneKit`:
 
 See `docs/MANUAL_TEST.md` for the manual checklist.
 
-## Out of scope in v1, ideas for later
+## Out of scope, ideas for later
 
-Not in v1: phone book editing, call hold, video, multiple accounts, push wake-ups for a sleeping Mac.
+Not supported: call hold, video, multiple accounts, push wake-ups for a sleeping Mac.
 
 Ideas: check whether CallKit is usable on macOS, an iPhone companion app, a Call Directory extension.
 

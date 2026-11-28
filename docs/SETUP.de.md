@@ -134,7 +134,7 @@ Wenn ein Anruf endet, zeigt das Anruffenster eine dieser Meldungen:
 
 ## 7. Unterwegs (WireGuard) — experimentell
 
-**Experimentell: Die VPN-Erweiterung wurde noch nicht auf einem echten System getestet.** Alles zu Hause funktioniert auch ohne sie. Betrachten Sie diesen Abschnitt als Vorschau.
+Das VPN wurde mit einer FRITZ!Box 6591 Cable auf einem MacBook Pro und einem Intel-iMac getestet. Alles zu Hause funktioniert auch ohne das VPN.
 
 Um das Telefon unterwegs zu nutzen, verbindet sich die App über ein WireGuard-VPN mit Ihrer FRITZ!Box.
 

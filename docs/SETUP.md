@@ -130,7 +130,7 @@ When a call ends, the call window shows one of these messages:
 
 ## 7. Away from home (WireGuard) — experimental
 
-**Experimental: the VPN extension has not yet been tested on a real system.** Everything at home works without it. Treat this section as a preview.
+The VPN has been tested with a FRITZ!Box 6591 Cable on a MacBook Pro and an Intel iMac. Everything at home works without it.
 
 To use the phone when you are away, the app connects to your FRITZ!Box through a WireGuard VPN.
 

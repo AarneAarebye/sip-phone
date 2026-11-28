@@ -23,4 +23,4 @@ Findings that were reviewed, judged not to block the first merge, and deferred. 
 Gated non-cancellable backend for the VPN cancellation checks; wake during reconnect; shutdown then start; Keychain, settings and cache stores; `tel:` called-number parsing.
 
 ## Not yet verified on real systems
-See `docs/MANUAL_TEST.md`: SIP registration and calls against the FRITZ!Box, mute direction, called-number headers, VPN system-extension activation and tunnel, signed/notarized release, Intel iMac (macOS Tahoe 26).
+No result is recorded in `docs/MANUAL_TEST.md` for: mute direction, called-number headers, the Intel iMac (macOS Tahoe 26) checklist beyond the VPN, phone book editing against a live box (item 48), the certificate mismatch message (item 50), and a clean install of the DMG on a Mac that never ran a development build.

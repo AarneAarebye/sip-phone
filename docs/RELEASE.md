@@ -106,6 +106,19 @@ Signature verification also requires a secure timestamp (`Timestamp=` in `codesi
 
 `--unsigned` archives with `CODE_SIGNING_ALLOWED=NO` and checks that the app and the extension are universal, then stops. It needs no certificate, profiles or notary credentials, exports nothing and builds no DMG. The archive is unsigned: it cannot activate the system extension and must not be distributed. The same applies to `xcodebuild ... CODE_SIGNING_ALLOWED=NO build`, which also works for the Release configuration.
 
+## Publishing a release
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` for both targets in `project.yml`, and in `App/Info.plist` and `PacketTunnel/Info.plist`. Commit as `Release <version> (build <n>): <summary>`, merge into `main` and push.
+2. On that commit, run `scripts/release.sh`. A DMG built before the version change must not be published.
+3. Check the version in `build/release/export/SipPhone.app/Contents/Info.plist`.
+4. Tag, push the tag and publish the DMG:
+
+```
+git tag -a v<version> -m "SIP Phone <version>"
+git push origin v<version>
+gh release create v<version> build/release/SipPhone.dmg --verify-tag --latest --title "SIP Phone <version>" --notes-file <notes.md>
+```
+
 ## First run on a target Mac
 
 1. Copy `SipPhone.dmg` to the Mac, open it and drag SIP Phone to Applications. Run it from `/Applications`: system extensions can only be activated from there.
@@ -136,4 +149,4 @@ macOS 26 Tahoe is the last macOS release that supports Intel Macs. The app deplo
 
 ## Status
 
-The unsigned dry run and the unsigned Debug and Release builds are verified. A full signed, notarized run needs the certificate, profiles and notary credentials above and has not been performed yet; the signing, notarization, stapling and DMG steps are therefore untested.
+The unsigned dry run and the unsigned Debug and Release builds are verified. A full run (signing, notarization, stapling, DMG and the final checks) passed for release 0.4.6 on 2026-11-28, with both architectures in the app and the extension. Not yet recorded: a clean install of the DMG on a Mac that never ran a development build.
