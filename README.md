@@ -37,6 +37,8 @@ xcodegen                    # generates SipPhone.xcodeproj from project.yml
 open SipPhone.xcodeproj   # build and run the SipPhone scheme
 ```
 
+Or do all of it, including the unit tests and a Debug build under `build/DerivedData`, with `scripts/build.sh` (`--unsigned` compiles without signing, `--run` opens the app, `--help` lists all options).
+
 To build under a different team or prefix, change `DEVELOPMENT_TEAM`, `bundleIdPrefix` and the bundle ids (also the extension id in `App/AppEnvironment.swift`) in `project.yml` and the sources.
 
 Unit tests: `cd Packages/PhoneKit && swift test`.
@@ -53,7 +55,7 @@ The app icon lives in `App/Assets.xcassets/AppIcon.appiconset` (all macOS sizes,
 
 ## VPN (system extension)
 
-The VPN is a WireGuard connection implemented as a macOS system extension, which is what Developer ID distribution requires. By default it is a split tunnel: the app replaces the config's AllowedIPs with the home network (the /24 of the WireGuard Address, or the "Home network (CIDR)" setting) and the tunnel's DNS answers only for `fritz.box`, so the Mac's other traffic keeps its normal route. The app stops its own tunnel when the FRITZ!Box answers over Wi-Fi/Ethernet without the VPN (two checks 3 s apart, every 20 s and after network changes; never during a call). On first start macOS asks you to approve the extension in System Settings > General > Login Items & Extensions > Network Extensions. The WireGuard configuration is pasted into Settings and stored in the Keychain; the app hands it to the extension when the tunnel starts, it is never stored in the VPN settings. Calls away from home need the VPN. Quitting the app stops it. Starting the VPN entry in macOS System Settings by hand fails with "Start the VPN from SIP Phone": only the app can hand over the configuration.
+The VPN is a WireGuard connection implemented as a macOS system extension, which is what Developer ID distribution requires. By default it is a split tunnel: the app replaces the config's AllowedIPs with the home network (the /24 of the WireGuard Address, or the "Home network (CIDR)" setting) and the tunnel's DNS answers only for `fritz.box`, so the Mac's other traffic keeps its normal route. The app stops its own tunnel when the FRITZ!Box answers over Wi-Fi/Ethernet without the VPN (two checks 3 s apart, every 20 s and after network changes; never during a call). On first start macOS asks you to approve the extension in System Settings > General > Login Items & Extensions > Network Extensions. The WireGuard configuration is pasted into Settings and stored in the Keychain; the app hands it to the extension when the tunnel starts, it is never stored in the VPN settings. Calls away from home need the VPN. Quitting the app stops it. Starting the VPN entry in macOS System Settings by hand fails with "Start the VPN in SIP Phone": only the app can hand over the configuration.
 
 Status: the system extension activation has not yet been exercised on a real system, because that needs the provisioning profiles above.
 
@@ -68,7 +70,7 @@ The FRITZ!Box typically has several phone numbers, including a fax number. Outgo
 ## Behaviour notes
 
 - The Mac only rings while it is awake. While on AC power the app holds a no-idle-sleep assertion (can be switched off in Settings). Calls missed during sleep appear in History after wake.
-- The FRITZ!Box TLS certificate is pinned on first use. The pin is also how the app recognises your own FRITZ!Box at home: another FRITZ!Box (for example on a visited network) counts as "not at home" and the VPN is started. After replacing or resetting your FRITZ!Box, click "Forget pinned certificate" in Settings; until then the app reports "The FRITZ!Box certificate changed…" or keeps starting the VPN at home. The app is sandboxed, so a plain `defaults delete com.aarneaarebye.sipphone …` does not reach its preferences; from Terminal, quit the app and run `defaults delete ~/Library/Containers/com.aarneaarebye.sipphone/Data/Library/Preferences/com.aarneaarebye.sipphone tr064CertFingerprint`.
+- The FRITZ!Box TLS certificate is pinned on first use. The pin is also how the app recognises your own FRITZ!Box at home: another FRITZ!Box (for example on a visited network) counts as "not at home" and the VPN is started. After replacing or resetting your FRITZ!Box, click "Forget pinned certificate" in Settings; until then the app reports "The FRITZ!Box certificate has changed…" or keeps starting the VPN at home. The app is sandboxed, so a plain `defaults delete com.aarneaarebye.sipphone …` does not reach its preferences; from Terminal, quit the app and run `defaults delete ~/Library/Containers/com.aarneaarebye.sipphone/Data/Library/Preferences/com.aarneaarebye.sipphone tr064CertFingerprint`.
 - Microphone access is required for calls.
 
 ## Dev tools
