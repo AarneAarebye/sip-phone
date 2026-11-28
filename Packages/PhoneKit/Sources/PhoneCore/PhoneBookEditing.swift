@@ -43,7 +43,7 @@ public struct ContactDraft: Equatable, Sendable {
         if c.numbers.isEmpty { return "Enter at least one phone number." }
         let allowed = Set("0123456789+*#()-./ ")
         for n in c.numbers where !n.number.allSatisfy({ allowed.contains($0) }) || !n.number.contains(where: \.isNumber) {
-            return "A phone number may only contain digits, spaces and + * # ( ) - . /"
+            return "A phone number can contain only digits, spaces, and these characters: + * # ( ) - . /"
         }
         return nil
     }
@@ -65,13 +65,13 @@ public enum PhoneBookEditError: Error, Equatable, LocalizedError {
         switch self {
         case .invalid(let m): return m
         case .readOnly: return "This phone book is read-only."
-        case .noEntryID: return "This contact has no entry id from the FRITZ!Box yet. Refresh the phone books and try again."
+        case .noEntryID: return "This contact doesn’t have a FRITZ!Box entry ID yet. Refresh the phone books and try again."
         case .refused(let m): return m
         case .copiedButNotRemoved(let m):
-            return "The contact was copied, but the original could not be removed (\(m)). It now exists in both books; nothing was lost."
+            return "The contact was copied, but the original couldn’t be removed (\(m)). It now exists in both phone books; nothing was lost."
         case .notAvailable: return "Editing phone books is not available."
         case .entryNotFound:
-            return "The FRITZ!Box no longer has this entry (error 713). Refresh the phone books and try again; nothing was changed."
+            return "This entry no longer exists on the FRITZ!Box (error 713). Refresh the phone books and try again; nothing was changed."
         }
     }
 }

@@ -21,7 +21,7 @@ import XCTest
         XCTAssertEqual(r.sip.dtmfSent.first?.digits, "5")
         XCTAssertEqual(r.sip.dtmfSent.first?.callId, 7)
         XCTAssertEqual(r.sip.dtmfSent.first?.method, .inband)
-        XCTAssertEqual(r.core.activeCall?.dtmfStatus, "Tone sent via In-band audio tones (recommended)")
+        XCTAssertEqual(r.core.activeCall?.dtmfStatus, "Tone sent using In-band audio tones (recommended)")
         XCTAssertEqual(r.core.activeCall?.dtmfSerial, 1)
     }
 
@@ -30,7 +30,7 @@ import XCTest
         r.sip.dtmfErrors[.rfc2833] = "No RFC 2833 support in remote [status 220107]"
         r.core.sendDTMF("1234")
         let status = r.core.activeCall?.dtmfStatus ?? ""
-        XCTAssertEqual(status, "4 tones failed (RFC 2833): No RFC 2833 support in remote [status 220107]")
+        XCTAssertEqual(status, "4 tones failed using RFC 2833: No RFC 2833 support in remote [status 220107]")
         XCTAssertFalse(status.contains("1234"))
     }
 
@@ -38,7 +38,7 @@ import XCTest
         let r = await connectedRig(method: .sipInfo)
         r.core.sendDTMF("#")
         XCTAssertEqual(r.sip.dtmfSent.first?.method, .sipInfo)
-        XCTAssertEqual(r.core.activeCall?.dtmfStatus, "Tone sent via SIP INFO")
+        XCTAssertEqual(r.core.activeCall?.dtmfStatus, "Tone sent using SIP INFO")
     }
 
     func testNonDTMFCharactersAreNotSent() async {

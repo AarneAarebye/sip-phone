@@ -13,8 +13,8 @@ public enum VPNError: Error, Equatable, LocalizedError {
         case .notConfigured: "No WireGuard configuration in Settings"
         case .invalidConfig(let why): "Invalid WireGuard configuration: \(why)"
         case .needsApproval:
-            "Allow the SIP Phone network extension in System Settings > General > Login Items & Extensions > Network Extensions"
-        case .rebootRequired: "Restart the Mac to finish installing the SIP Phone network extension"
+            "Allow the SIP Phone network extension in System Settings > General > Login Items & Extensions > Network Extensions."
+        case .rebootRequired: "Restart your Mac to finish installing the SIP Phone network extension."
         case .activationFailed(let why): "Network extension could not be installed: \(why)"
         case .timeout: "VPN did not connect in time"
         case .stopped(let why): why.map { "VPN stopped: \($0)" } ?? "VPN stopped unexpectedly"
@@ -181,7 +181,7 @@ final class SystemTunnelBackend: TunnelBackend {
         case .failed(let why): activation = nil; throw VPNError.activationFailed(why)   // submit a fresh request next time
         case .noAnswer:
             try Task.checkCancellation()
-            throw VPNError.activationFailed("macOS did not answer the activation request")
+            throw VPNError.activationFailed("macOS didn’t respond to the activation request.")
         }
     }
 
@@ -213,7 +213,7 @@ final class SystemTunnelBackend: TunnelBackend {
 
     func start(options: [String: NSObject]) throws {
         guard let session = manager?.connection as? NETunnelProviderSession else {
-            throw VPNError.stopped("not a tunnel provider session")
+            throw VPNError.stopped("Not a tunnel provider session")
         }
         try session.startTunnel(options: options)
     }

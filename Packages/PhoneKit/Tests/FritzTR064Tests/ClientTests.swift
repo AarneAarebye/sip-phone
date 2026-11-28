@@ -155,12 +155,12 @@ final class ClientTests: XCTestCase {
 
     func testErrorsHaveReadableMessages() {
         let changed = FritzError.certificateChanged.localizedDescription
-        XCTAssertTrue(changed.contains("certificate changed"), changed)
+        XCTAssertTrue(changed.contains("certificate has changed"), changed)
         XCTAssertTrue(changed.contains("Forget pinned certificate"), changed)
-        XCTAssertEqual(FritzError.http(503).localizedDescription, "The FRITZ!Box answered with HTTP status 503.")
-        XCTAssertTrue(FritzError.unauthorized.localizedDescription.contains("user name or password"))
+        XCTAssertEqual(FritzError.http(503).localizedDescription, "The FRITZ!Box returned HTTP status 503.")
+        XCTAssertTrue(FritzError.unauthorized.localizedDescription.contains("username or password"))
         XCTAssertEqual(FritzError.fault(code: "606", description: "Action not authorized").localizedDescription,
-                       "The FRITZ!Box refused the request (606: Action not authorized).")
+                       "The FRITZ!Box rejected the request (606: Action not authorized).")
     }
 
     func testFingerprintFormatAndProbeVerdict() {

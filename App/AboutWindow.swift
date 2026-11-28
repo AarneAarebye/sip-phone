@@ -8,7 +8,7 @@ import AppKit
 enum AppInfo {
     static let repositoryURL = URL(string: "https://github.com/AarneAarebye/sip-phone")!
     static let copyright = "Copyright © 2026 Aarne Aarebye"
-    static let licenceNotice = "Licensed under the GNU General Public License v3.0 or later. "
+    static let licenceNotice = "Licensed under the GNU General Public License, version 3.0 or later. "
         + "This program comes with ABSOLUTELY NO WARRANTY."
 
     static var version: String {
@@ -43,7 +43,7 @@ enum BundledDocument: String {
     var text: String {
         guard let url = Bundle.main.url(forResource: rawValue, withExtension: nil),
               let text = try? String(contentsOf: url, encoding: .utf8) else {
-            return "\(rawValue) is missing from the app bundle. It is also available at \(AppInfo.repositoryURL.absoluteString)."
+            return "\(rawValue) is missing from the app bundle. You can also find it at \(AppInfo.repositoryURL.absoluteString)."
         }
         return text
     }

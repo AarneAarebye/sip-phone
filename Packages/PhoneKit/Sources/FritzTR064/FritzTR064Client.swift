@@ -82,9 +82,9 @@ public final class FritzTR064Client: PhoneBookService, PhoneBookEditing, @unchec
     }
 
     static func refusalText(_ e: FritzError) -> String {
-        var s = "The FRITZ!Box refused the change. Check that the TR-064 user has the right to edit "
+        var s = "The FRITZ!Box rejected the change. Check that the TR-064 user has permission to edit "
             + "phone books (FRITZ!Box > System > FRITZ!Box users > the user > \"FRITZ!Box settings, "
-            + "VoIP, phone and smart home\" / contacts) and that the phone book is not read-only."
+            + "VoIP, phone and smart home\" / contacts) and that the phone book isn’t read-only."
         if case .fault(let code, _) = e { s += " (error \(code))" }
         else if case .http(let c) = e { s += " (HTTP \(c))" }
         return s

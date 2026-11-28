@@ -61,10 +61,16 @@ final class FakeReach: Reachability, @unchecked Sendable {
     /// Direct ("am I home?") probe results; the last one repeats. Default: away.
     var direct: [Bool] = [false]
     private(set) var probes = 0, directProbes = 0
+    /// What a `false` result means: nothing answers, or a box with another certificate does.
+    var failure = ProbeResult.unreachable
     init(_ results: [Bool]) { self.results = results }
-    func isFritzBoxReachable() async -> Bool { probes += 1; return results.count > 1 ? results.removeFirst() : (results.first ?? false) }
-    func isFritzBoxReachableDirectly() async -> Bool {
-        directProbes += 1; return direct.count > 1 ? direct.removeFirst() : (direct.first ?? false)
+    func probeFritzBox() async -> ProbeResult {
+        probes += 1
+        return (results.count > 1 ? results.removeFirst() : (results.first ?? false)) ? .reachable : failure
+    }
+    func probeFritzBoxDirectly() async -> ProbeResult {
+        directProbes += 1
+        return (direct.count > 1 ? direct.removeFirst() : (direct.first ?? false)) ? .reachable : failure
     }
 }
 @MainActor final class FakePower: PowerAssertionControlling {
@@ -127,6 +133,34 @@ final class DelayLog: @unchecked Sendable { var values: [TimeInterval] = [] }
         await r.core.start()
         guard case .offline = r.core.connection else { return XCTFail("expected offline") }
     }
+    func testCertificateMismatchStillStartsVPNAndConnects() async {
+        let r = makeRig(reach: [false, true]); r.reach.failure = .certificateMismatch   // another network's box
+        await r.core.start()
+        XCTAssertEqual(r.vpn.connectCalls, 1)
+        XCTAssertEqual(r.core.connection, .ready)
+    }
+    func testCertificateMismatchIsNamedWhenStillUnreachableAfterVPN() async {
+        let r = makeRig(reach: [false]); r.reach.failure = .certificateMismatch
+        await r.core.start()
+        XCTAssertEqual(r.core.connection, .offline(AppCore.certificateMismatchMessage()))
+    }
+    func testCertificateMismatchIsNamedWhenVPNFails() async {
+        let r = makeRig(reach: [false]); r.reach.failure = .certificateMismatch; r.vpn.error = FritzTestError.down
+        await r.core.start()
+        guard case .offline(let m) = r.core.connection else { return XCTFail("expected offline, got \(r.core.connection)") }
+        XCTAssertTrue(m.hasPrefix(AppCore.certificateMismatchText), m)
+        XCTAssertTrue(m.contains("VPN: "), m)
+    }
+    func testCertificateMismatchStaysVisibleWhileReconnectingAfterWake() async {
+        let r = makeRig(reach: [false]); r.reach.failure = .certificateMismatch
+        await r.core.handleWake()
+        for _ in 0..<50 { await Task.yield() }   // several reconnect rounds
+        XCTAssertEqual(r.core.connection, .offline(AppCore.certificateMismatchMessage()))
+        r.reach.failure = .unreachable
+        await waitUntil { r.core.connection == .reconnecting }
+        XCTAssertEqual(r.core.connection, .reconnecting)
+        await r.core.shutdown()
+    }
     func testAuthFailureIsTerminalButPhoneBookStillLoads() async {
         let r = makeRig(reach: [true]); r.sip.registerError = SIPError.authFailed
         await r.core.start()
@@ -153,7 +187,7 @@ final class DelayLog: @unchecked Sendable { var values: [TimeInterval] = [] }
         await core.refreshPhoneBook()
         let notice = try? XCTUnwrap(core.phoneBookNotice)
         XCTAssertTrue(notice?.hasPrefix("Phone book unavailable (") ?? false)
-        XCTAssertTrue(notice?.hasSuffix("; showing saved copy. (HTTP 401 after Digest challenge, credentials offered)") ?? false, notice ?? "")
+        XCTAssertTrue(notice?.hasSuffix(". Showing saved copy. (HTTP 401 after Digest challenge, credentials offered)") ?? false, notice ?? "")
     }
     func testIncomingCallResolvesNameFromPhoneBook() async {
         let r = makeRig(reach: [true])

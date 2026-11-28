@@ -40,7 +40,7 @@ final class WireGuardConfigCheckTests: XCTestCase {
     func testRejectsBrokenConfigsWithoutLeakingValues() {
         let cases: [(String, String)] = [
             ("", "[Interface]"),
-            ("hello", "unexpected line"),
+            ("hello", "Unexpected line"),
             (dummyConfig.replacingOccurrences(of: "PrivateKey = \(zeroKey)", with: "PrivateKey = c2VjcmV0"), "PrivateKey"),
             (dummyConfig.replacingOccurrences(of: "Address = 192.168.178.201/24", with: ""), "Address"),
             (dummyConfig.replacingOccurrences(of: "PublicKey = \(onesKey)", with: "PublicKey = x"), "PublicKey"),

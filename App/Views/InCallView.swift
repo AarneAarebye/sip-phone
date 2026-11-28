@@ -19,7 +19,7 @@ struct InCallView: View {
                 Text(call.displayName ?? call.remote).font(.title2).lineLimit(1)
                 if call.displayName != nil { Text(call.remote).font(.caption).foregroundStyle(.secondary) }
                 if call.isIncoming, let called = call.calledNumber {
-                    Text("Incoming call on \(called)").font(.caption).foregroundStyle(.secondary)
+                    Text("Incoming call to \(called)").font(.caption).foregroundStyle(.secondary)
                 }
                 statusText(call)
                 if call.isIncoming, call.state == .ringing, let a = notice.incoming {

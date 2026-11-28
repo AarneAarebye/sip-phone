@@ -71,7 +71,7 @@ Klicken Sie auf das Menüleistensymbol, dann auf „Settings…“. Füllen Sie 
 | **Keep Mac awake while on power** | Standardmäßig an. Verhindert den Ruhezustand des Macs im Netzbetrieb, damit er klingeln kann. |
 | **Launch at login** | Startet die App bei der Anmeldung. macOS bittet Sie möglicherweise, das in den Systemeinstellungen unter Allgemein > Anmeldeobjekte & Erweiterungen zu bestätigen (System Settings > General > Login Items; Bezeichnungen können je nach macOS-Version abweichen). |
 | **Phone books** | Ein Schalter pro FRITZ!Box-Telefonbuch, standardmäßig alle an; neue Telefonbücher starten eingeschaltet. Ein ausgeschaltetes Telefonbuch ist unter Contacts ausgeblendet und wird nicht für die Anzeige von Anrufernamen verwendet. Wird mit Save übernommen. Die in History angezeigten Namen stammen aus der Anrufliste der FRITZ!Box selbst; das Ausschalten eines Telefonbuchs in der App ändert sie daher nicht. Zeigt „Not loaded yet“, bis zum ersten erfolgreichen Laden. |
-| **VPN (WireGuard)** | Nur für die Nutzung unterwegs, siehe Abschnitt 7. Lassen Sie „Only send home-network traffic through the VPN (recommended)“ eingeschaltet und „Home network (CIDR)“ leer, außer Ihr Heimnetz ist nicht das `/24`-Netz der WireGuard-Address. |
+| **VPN (WireGuard)** | Nur für die Nutzung unterwegs, siehe Abschnitt 7. Lassen Sie „Send only home-network traffic through the VPN (recommended)“ eingeschaltet und „Home network (CIDR)“ leer, außer Ihr Heimnetz ist nicht das `/24`-Netz der WireGuard-Address. |
 | **Keypad tone method** (Diagnostics) | Auf „In-band audio tones (recommended)“ belassen. |
 
 Der Bereich „Diagnostics“ enthält außerdem:
@@ -115,7 +115,7 @@ Für Mitteilungen öffnen Sie Systemeinstellungen > Mitteilungen > SIP Phone und
 - **Keypad**, um Töne zu senden, zum Beispiel für Menüs einer Hotline. Eine kurze Einblendung bestätigt jeden Tastendruck.
 - **Hang up**, um den Anruf zu beenden.
 
-**Eingehende Anrufe** zeigen ein schwebendes Fenster und eine Mitteilung, jeweils mit „Answer“ und „Decline“. Hat Ihre FRITZ!Box mehrere Rufnummern, sagt die Zeile „Incoming call on <number>“, welche Ihrer Nummern angerufen wurde. Das ist nur nach bestem Bemühen möglich: Es hängt davon ab, was die FRITZ!Box sendet.
+**Eingehende Anrufe** zeigen ein schwebendes Fenster und eine Mitteilung, jeweils mit „Answer“ und „Decline“. Hat Ihre FRITZ!Box mehrere Rufnummern, sagt die Zeile „Incoming call to <number>“, welche Ihrer Nummern angerufen wurde. Das ist nur nach bestem Bemühen möglich: Es hängt davon ab, was die FRITZ!Box sendet.
 
 Wenn ein Anruf endet, zeigt das Anruffenster eine dieser Meldungen:
 
@@ -146,12 +146,12 @@ Um das Telefon unterwegs zu nutzen, verbindet sich die App über ein WireGuard-V
 Die App startet und beendet das VPN selbst:
 
 - **Unterwegs**: Ist Ihre FRITZ!Box nicht erreichbar, startet die App das VPN.
-- **Wieder zu Hause**: Antwortet die FRITZ!Box direkt über WLAN oder Ethernet (nicht über das VPN), beendet die App das VPN, meist innerhalb von etwa 10 Sekunden und zeigt „VPN off – you are home“. Sie prüft zweimal im Abstand von 3 Sekunden, damit ein kurzer WLAN-Wechsel das VPN nicht beendet. Während eines Gesprächs beendet sie das VPN nie; sie wartet, bis Sie auflegen.
+- **Wieder zu Hause**: Antwortet die FRITZ!Box direkt über WLAN oder Ethernet (nicht über das VPN), beendet die App das VPN, meist innerhalb von etwa 10 Sekunden und zeigt „VPN is off — you’re at home“. Sie prüft zweimal im Abstand von 3 Sekunden, damit ein kurzer WLAN-Wechsel das VPN nicht beendet. Während eines Gesprächs beendet sie das VPN nie; sie wartet, bis Sie auflegen.
 - **Beenden**: Wenn Sie die App beenden, wird auch das VPN beendet.
 
-Mit „Only send home-network traffic through the VPN (recommended)“ (voreingestellt) läuft nur der Verkehr für Ihr Heimnetz durch das VPN, zum Beispiel `192.168.65.0/24`. Alles andere (Web, E-Mail, Updates) nutzt weiter Ihre normale Verbindung, und Abfragen für `fritz.box` gehen an die FRITZ!Box. Als Heimnetz gilt das `/24`-Netz der WireGuard-`Address`. Ist Ihr Heimnetz ein anderes, tragen Sie es unter „Home network (CIDR)“ ein, zum Beispiel `192.168.65.0/24`. Änderungen gelten ab dem nächsten Start des VPN. Ist der Schalter aus, nutzt das VPN die Routen aus der `.conf`-Datei (`AllowedIPs = 0.0.0.0/0` leitet den gesamten Verkehr über Ihr Zuhause).
+Mit „Send only home-network traffic through the VPN (recommended)“ (voreingestellt) läuft nur der Verkehr für Ihr Heimnetz durch das VPN, zum Beispiel `192.168.65.0/24`. Alles andere (Web, E-Mail, Updates) nutzt weiter Ihre normale Verbindung, und Abfragen für `fritz.box` gehen an die FRITZ!Box. Als Heimnetz gilt das `/24`-Netz der WireGuard-`Address`. Ist Ihr Heimnetz ein anderes, tragen Sie es unter „Home network (CIDR)“ ein, zum Beispiel `192.168.65.0/24`. Änderungen gelten ab dem nächsten Start des VPN. Ist der Schalter aus, nutzt das VPN die Routen aus der `.conf`-Datei (`AllowedIPs = 0.0.0.0/0` leitet den gesamten Verkehr über Ihr Zuhause).
 
-Der VPN-Eintrag „FRITZ!Box“ in den Systemeinstellungen unter VPN lässt sich nicht von Hand starten: Er meldet „Start the VPN from SIP Phone“. Das ist so gewollt. Die Konfiguration bleibt im Schlüsselbund der App, und die App startet das VPN bei Bedarf.
+Der VPN-Eintrag „FRITZ!Box“ in den Systemeinstellungen unter VPN lässt sich nicht von Hand starten: Er meldet „Start the VPN in SIP Phone“. Das ist so gewollt. Die Konfiguration bleibt im Schlüsselbund der App, und die App startet das VPN bei Bedarf.
 
 Einschränkungen:
 
@@ -162,17 +162,18 @@ Einschränkungen:
 
 | Was Sie sehen | Was zu tun ist |
 |---|---|
-| Rot: „Login rejected – check Settings“ | Die SIP-Anmeldung ist falsch. Vergleichen Sie „Phone extension user (SIP)“ und das SIP-Kennwort mit der Registerkarte Anmeldedaten des IP-Telefons (Schritt 3a). Geben Sie das Kennwort neu ein und klicken Sie auf „Save“. |
+| Rot: „Login rejected — check Settings“ | Die SIP-Anmeldung ist falsch. Vergleichen Sie „Phone extension user (SIP)“ und das SIP-Kennwort mit der Registerkarte Anmeldedaten des IP-Telefons (Schritt 3a). Geben Sie das Kennwort neu ein und klicken Sie auf „Save“. |
 | Orange: „Connecting…“, das nicht verschwindet | Prüfen Sie, ob der Mac im selben Netzwerk wie die FRITZ!Box ist und ob die „Address“ stimmt. Klicken Sie auf „Retry“, falls angeboten. Unterwegs siehe Abschnitt 7. |
 | Rot: „Offline: …“ | Lesen Sie den angezeigten Grund. Klicken Sie auf „Retry“, sobald die Ursache behoben ist. |
-| „Phone book unavailable (The FRITZ!Box rejected the TR-064 user name or password)“ | Prüfen Sie FRITZ!Box-Benutzer und Kennwort, öffnen Sie dann Settings > Diagnostics > „Test TR-064 login“ und lesen Sie das Ergebnis. Ist die Anmeldung korrekt, prüfen Sie, ob der Zugriff für Anwendungen eingeschaltet ist (3c), und versuchen Sie, die Berechtigungen des Benutzers anzupassen (3b). Bis dahin zeigt die App Ihre gespeicherten Kontakte. |
-| „The FRITZ!Box certificate changed…“ | Sie haben die Box ersetzt oder zurückgesetzt. Öffnen Sie die Settings und klicken Sie auf „Forget pinned certificate“. Tun Sie das nur, wenn Sie wissen, dass die Box ausgetauscht wurde. |
+| „Phone book unavailable (The FRITZ!Box rejected the TR-064 username or password)“ | Prüfen Sie FRITZ!Box-Benutzer und Kennwort, öffnen Sie dann Settings > Diagnostics > „Test TR-064 login“ und lesen Sie das Ergebnis. Ist die Anmeldung korrekt, prüfen Sie, ob der Zugriff für Anwendungen eingeschaltet ist (3c), und versuchen Sie, die Berechtigungen des Benutzers anzupassen (3b). Bis dahin zeigt die App Ihre gespeicherten Kontakte. |
+| „The FRITZ!Box certificate has changed…“ | Sie haben die Box ersetzt oder zurückgesetzt. Öffnen Sie die Settings und klicken Sie auf „Forget pinned certificate“. Tun Sie das nur, wenn Sie wissen, dass die Box ausgetauscht wurde. |
+| „The FRITZ!Box certificate doesn’t match the pinned certificate“ | Haben Sie Ihre Box ersetzt oder zurückgesetzt, öffnen Sie die Settings und klicken Sie auf „Forget pinned certificate“. In einem anderen Netzwerk tun Sie das nicht: Dort hat eine andere FRITZ!Box geantwortet, und die App versucht, Ihre über das VPN zu erreichen. |
 | Kein Ton oder Ton nur in eine Richtung | Prüfen Sie die Mikrofonberechtigung (Abschnitt 5). Stellen Sie sicher, dass nur ein Softphone mit diesem IP-Telefon angemeldet ist. Nutzen zwei Apps dasselbe IP-Telefon-Konto, klingeln beide und konkurrieren um den Anruf. |
 | Tastentöne sind nicht zu hören | Probieren Sie in Settings > Diagnostics eine andere „Keypad tone method“, klicken Sie auf „Save“ und testen Sie erneut. „In-band audio“ ist die Voreinstellung und wird empfohlen. |
 | Das Banner zeigt nur „Notification“ | Stellen Sie für SIP Phone in den Systemeinstellungen unter Mitteilungen „Vorschau anzeigen“ auf „Immer“ (Show Previews: Always). |
 | Das Settings-Fenster erscheint nicht | Das Menüleistensymbol ist möglicherweise verdeckt (siehe Abschnitt 2). |
 | Die App ist nicht in der Menüleiste | Sie ist möglicherweise hinter der Notch oder im Überlaufbereich Ihres Menüleisten-Managers versteckt. Schauen Sie dort nach, oder beenden Sie die App und starten Sie sie neu. |
-| „Start the VPN from SIP Phone“ in den Systemeinstellungen unter VPN | So gewollt: Nur die App kann das VPN starten. Lassen Sie es aus; die App startet es, wenn Sie unterwegs sind (Abschnitt 7). |
+| „Start the VPN in SIP Phone“ in den Systemeinstellungen unter VPN | So gewollt: Nur die App kann das VPN starten. Lassen Sie es aus; die App startet es, wenn Sie unterwegs sind (Abschnitt 7). |
 
 ## 9. Datenschutz und Sicherheit
 

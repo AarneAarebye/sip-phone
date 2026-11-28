@@ -41,7 +41,7 @@ import PhoneCore
         notifiedId = ident
         let c = UNMutableNotificationContent()
         c.title = call.displayName ?? call.remote
-        c.body = call.calledNumber.map { "Incoming call on \($0)" } ?? "Incoming call"
+        c.body = call.calledNumber.map { "Incoming call to \($0)" } ?? "Incoming call"
         c.categoryIdentifier = "INCOMING"; c.sound = .default
         center.add(UNNotificationRequest(identifier: ident, content: c, trigger: nil))
     }

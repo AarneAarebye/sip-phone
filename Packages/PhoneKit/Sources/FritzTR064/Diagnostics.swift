@@ -217,18 +217,18 @@ public enum TR064Verdict: Equatable, Sendable {
 
     public var summary: String {
         switch self {
-        case .ok: return "OK – login accepted"
-        case .rejected: return "REJECTED – the FRITZ!Box refused the user name or password that was sent"
+        case .ok: return "OK — login accepted"
+        case .rejected: return "REJECTED — the FRITZ!Box rejected the username or password"
         case .credentialsNotSent:
-            return "REJECTED WITHOUT CREDENTIALS – HTTP 401, but no challenge was answered with credentials (app-side problem)"
-        case .lacksRights: return "LACKS RIGHTS – login works, but the user may not access this (SOAP fault 606)"
-        case .fault(let code, let d): return "REFUSED – SOAP fault \(code)\(d.isEmpty ? "" : ": " + d)"
-        case .tlsOrPin: return "TLS OR PIN PROBLEM – the HTTPS connection or certificate pin failed"
-        case .unreachable: return "UNREACHABLE – the FRITZ!Box did not answer"
-        case .tr064Disabled: return "TR-064 DISABLED? – connection refused or no TR-064 service (check \"Allow access for applications\")"
+            return "REJECTED WITHOUT CREDENTIALS — HTTP 401; the app didn’t respond to the authentication challenge (app-side problem)"
+        case .lacksRights: return "INSUFFICIENT PERMISSIONS — login succeeded, but the user isn’t allowed to access this (SOAP fault 606)"
+        case .fault(let code, let d): return "REFUSED — SOAP fault \(code)\(d.isEmpty ? "" : ": " + d)"
+        case .tlsOrPin: return "TLS OR PIN PROBLEM — the HTTPS connection or certificate pin check failed"
+        case .unreachable: return "UNREACHABLE — the FRITZ!Box didn’t respond"
+        case .tr064Disabled: return "TR-064 DISABLED? — the connection was refused or no TR-064 service was found (check \"Allow access for applications\")"
         case .http(let code): return "HTTP ERROR \(code)"
-        case .notConfigured: return "NOT CONFIGURED – TR-064 user or password missing in Settings"
-        case .unknown: return "UNKNOWN – no conclusive result"
+        case .notConfigured: return "NOT CONFIGURED — TR-064 user or password missing in Settings"
+        case .unknown: return "UNKNOWN — no conclusive result"
         }
     }
 }
@@ -302,7 +302,7 @@ public struct TR064LoginCheck: Sendable, Equatable {
         if model != nil || firmware != nil {
             lines.append("Device: \(model ?? "unknown model")\(firmware.map { ", FRITZ!OS \($0)" } ?? "")")
         }
-        if let diagnostics { lines += diagnostics.lines } else { lines.append("No request was made.") }
+        if let diagnostics { lines += diagnostics.lines } else { lines.append("No request was sent.") }
         if let errorDescription { lines.append("Result: \(errorDescription)") }
         return lines.joined(separator: "\n")
     }

@@ -65,7 +65,7 @@ targets:
         CFBundleShortVersionString: "0.4.5"
         CFBundleVersion: "13"
         LSUIElement: true
-        NSMicrophoneUsageDescription: "Needed to make phone calls."
+        NSMicrophoneUsageDescription: "Required to make phone calls."
         NSHumanReadableCopyright: "Copyright © 2026 Aarne Aarebye"
 
   PacketTunnel:
@@ -103,7 +103,7 @@ targets:
         CFBundleShortVersionString: "0.4.5"
         CFBundleVersion: "13"
         CFBundlePackageType: "$(PRODUCT_BUNDLE_PACKAGE_TYPE)"
-        NSSystemExtensionUsageDescription: "Connects SIP Phone to your FRITZ!Box over WireGuard when you are away from home."
+        NSSystemExtensionUsageDescription: "Connects SIP Phone to your FRITZ!Box over WireGuard when you’re away from home."
         NetworkExtension:
           NEMachServiceName: "$(TeamIdentifierPrefix)com.aarneaarebye.sipphone.PacketTunnel"
           NEProviderClasses:

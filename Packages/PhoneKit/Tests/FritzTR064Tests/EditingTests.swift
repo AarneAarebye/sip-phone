@@ -83,7 +83,7 @@ final class EditingTests: XCTestCase {
             do { try await client.deleteEntry(bookID: "0", entryID: "1"); XCTFail() }
             catch let e as PhoneBookEditError {
                 guard case .refused(let m) = e else { return XCTFail("\(e)") }
-                XCTAssertTrue(m.contains("right to edit phone books"), m)
+                XCTAssertTrue(m.contains("permission to edit phone books"), m)
             } catch { XCTFail("\(error)") }
         }
     }

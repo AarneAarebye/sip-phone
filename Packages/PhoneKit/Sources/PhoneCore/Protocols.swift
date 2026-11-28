@@ -78,10 +78,16 @@ public enum SIPError: Error, Equatable { case authFailed, timeout, failed(String
     func connect() async throws
     func disconnect() async
 }
+public enum ProbeResult: Equatable, Sendable {
+    case reachable, unreachable
+    /// Something answered, but its certificate is not the pinned one: either another network's FRITZ!Box, or
+    /// ours after a replacement or reset. It never counts as reachable.
+    case certificateMismatch
+}
 public protocol Reachability: Sendable {
-    /// The FRITZ!Box answers over whatever route the system picks (including the VPN).
-    func isFritzBoxReachable() async -> Bool
-    /// "Am I home?": the FRITZ!Box answers over a physical interface (Wi-Fi/Ethernet), never through a VPN.
-    func isFritzBoxReachableDirectly() async -> Bool
+    /// Probes the FRITZ!Box over whatever route the system picks (including the VPN).
+    func probeFritzBox() async -> ProbeResult
+    /// "Am I home?": probes over a physical interface (Wi-Fi/Ethernet), never through a VPN.
+    func probeFritzBoxDirectly() async -> ProbeResult
 }
 @MainActor public protocol PowerAssertionControlling: AnyObject { func setPreventSleep(_ on: Bool) }

@@ -21,9 +21,9 @@ public final class AppCore {
             self.interval = interval; self.confirmDelay = confirmDelay; self.confirmations = confirmations
         }
     }
-    public static let homeNotice = "VPN off – you are home"
+    public static let homeNotice = "VPN is off — you’re at home"
     /// Refusal shown by `dial` while a call is live; points at the "In call" row of the popover.
-    public static let alreadyInCall = "Already in a call – end the current call first (Hang up in the In call row above)"
+    public static let alreadyInCall = "Already in a call — end the current call first (select Hang up in the In call row above)."
 
     /// Timing of the call watchdogs.
     public struct CallWatchTiming: Sendable {
@@ -203,20 +203,37 @@ public final class AppCore {
         // With an established registration or a call in progress, re-verify quietly (no UI flicker).
         let quiet = connection == .ready || activeCall != nil
         if !quiet { connection = .starting }
-        func fail(_ msg: String) { if wake || quiet { startReconnect() } else { connection = .offline(msg) } }
+        var mismatch = false   // a probe met a certificate that is not the pinned one
+        func fail(_ msg: String, vpnDetail: String? = nil) {
+            if wake || quiet { startReconnect() }
+            // A mismatch is shown even while retrying: waiting does not fix a replaced or reset box.
+            if mismatch { connection = .offline(Self.certificateMismatchMessage(vpnDetail: vpnDetail)) }
+            else if !(wake || quiet) { connection = .offline(msg) }
+        }
 
         // Never start the VPN at home: a box that answers directly needs no tunnel.
-        if !(await reachability.isFritzBoxReachable()), !(await reachability.isFritzBoxReachableDirectly()) {
+        // A mismatch still starts the VPN: it may be another network's FRITZ!Box.
+        let routed = await reachability.probeFritzBox()
+        var direct: ProbeResult?
+        if routed != .reachable { direct = await reachability.probeFritzBoxDirectly() }
+        if let direct, direct != .reachable {
+            mismatch = routed == .certificateMismatch || direct == .certificateMismatch
             guard !Task.isCancelled else { return }
             if !quiet { connection = .connectingVPN }
             startedVPN = true   // a partially started tunnel must still be torn down
             startHomeWatch()
             do { try await vpn.connect() }
             catch is CancellationError { return }   // stopped on purpose
-            catch { if !Task.isCancelled { fail("VPN: \(error.localizedDescription)") }; return }
+            catch {
+                let msg = "VPN: \(error.localizedDescription)"
+                if !Task.isCancelled { fail(msg, vpnDetail: msg) }
+                return
+            }
             guard !Task.isCancelled else { return }
             vpnStarted()
-            guard await reachability.isFritzBoxReachable() else {
+            let tunneled = await reachability.probeFritzBox()
+            guard tunneled == .reachable else {
+                if tunneled == .certificateMismatch { mismatch = true }
                 if !Task.isCancelled { fail("FRITZ!Box not reachable") }
                 return
             }
@@ -225,7 +242,7 @@ public final class AppCore {
         applyNetworkChange()
         guard let cfg = sipConfig() else {
             startPhoneBookRefresh()
-            connection = .offline("Not configured – open Settings"); return
+            connection = .offline("Not configured — open Settings"); return
         }
         if !quiet { connection = .registering }
         // The phone book loads in its own task: a slow or hung TR-064 request must neither delay registration
@@ -271,7 +288,7 @@ public final class AppCore {
             history = (try? await phoneBook.loadCallList()) ?? history
         } catch {
             contacts = cache.load(); rebuildIndex()
-            phoneBookNotice = "Phone book unavailable (\(error.localizedDescription)); showing saved copy."
+            phoneBookNotice = "Phone book unavailable (\(error.localizedDescription)). Showing saved copy."
                 + (phoneBookFailureDetail().map { " (\($0))" } ?? "")   // short, sanitized transport detail
         }
     }
@@ -508,8 +525,10 @@ public final class AppCore {
                 guard let self, self.isCurrentReconnect(gen) else { return }
                 await self.sleep(delay)
                 guard self.isCurrentReconnect(gen) else { return }
-                if await self.reachability.isFritzBoxReachable() {
+                let routed = await self.reachability.probeFritzBox()
+                if routed == .reachable {
                     guard self.isCurrentReconnect(gen) else { return }
+                    self.clearCertificateMismatch()
                     if let cfg = self.sipConfig() {
                         self.applyNetworkChange()
                         do {
@@ -523,16 +542,28 @@ public final class AppCore {
                             self.connection = .authFailed; self.reconnectTask = nil; return
                         } catch { /* keep retrying */ }
                     }
-                } else if await self.reachability.isFritzBoxReachableDirectly() {
+                    delay = min(delay * 2, 60)
+                    continue
+                }
+                let direct = await self.reachability.probeFritzBoxDirectly()
+                guard self.isCurrentReconnect(gen) else { return }
+                if direct == .reachable {
+                    self.clearCertificateMismatch()
                     // Home (the box answers directly) but not over the default route, e.g. through a stale tunnel
                     // of ours: never start a VPN here; stop our own. Re-probe on the next round.
-                    guard self.isCurrentReconnect(gen) else { return }
                     if self.startedVPN, !self.callIsLive { await self.stopTunnelAtHome() }
                     guard self.isCurrentReconnect(gen) else { return }
                 } else {
                     // The tunnel may have dropped or gone stale (e.g. the FRITZ!Box WAN IP changed while it
                     // reported "connected"): restart our own tunnel, which resolves the endpoint again, or
                     // start one. Then re-probe on the next round.
+                    // Report a mismatch only once a tunnel had its chance (another network's box is expected
+                    // to mismatch until then), or when the tunnel cannot be started.
+                    let mismatch = routed == .certificateMismatch || direct == .certificateMismatch
+                    if !mismatch { self.clearCertificateMismatch() }
+                    else if self.startedVPN, !self.showsCertificateMismatch {
+                        self.connection = .offline(Self.certificateMismatchMessage())
+                    }
                     if self.startedVPN { await self.vpn.disconnect() }
                     guard self.isCurrentReconnect(gen) else { return }
                     self.startedVPN = true
@@ -543,6 +574,7 @@ public final class AppCore {
                         guard self.isCurrentReconnect(gen) else { return }
                         let msg = "VPN: \(error.localizedDescription)"
                         self.vpnError = msg; self.lastError = msg
+                        if mismatch { self.connection = .offline(Self.certificateMismatchMessage(vpnDetail: msg)) }
                     }
                 }
                 delay = min(delay * 2, 60)
@@ -550,6 +582,18 @@ public final class AppCore {
         }
     }
     public func waitForReconnect() async { await reconnectTask?.value }
+
+    static let certificateMismatchText = "The FRITZ!Box certificate doesn’t match the pinned certificate. "
+        + "If you replaced or reset your box, go to Settings > Forget pinned certificate. Don’t do this on other networks."
+    static func certificateMismatchMessage(vpnDetail: String? = nil) -> String {
+        certificateMismatchText + (vpnDetail.map { " (\($0))" } ?? "")
+    }
+    private var showsCertificateMismatch: Bool {
+        if case .offline(let m) = connection { return m.hasPrefix(Self.certificateMismatchText) }
+        return false
+    }
+    /// The mismatch is gone while the reconnect loop still runs: back to "Connecting…".
+    private func clearCertificateMismatch() { if showsCertificateMismatch { connection = .reconnecting } }
 
     // MARK: VPN at home
 
@@ -614,7 +658,7 @@ public final class AppCore {
         for i in 0..<max(1, homeTiming.confirmations) {
             if i > 0 { await homeSleep(homeTiming.confirmDelay) }
             guard !Task.isCancelled, startedVPN, !callIsLive else { return false }
-            guard await reachability.isFritzBoxReachableDirectly() else { return false }
+            guard await reachability.probeFritzBoxDirectly() == .reachable else { return false }
         }
         return !Task.isCancelled
     }
@@ -698,7 +742,7 @@ public final class AppCore {
         let noun = count == 1 ? "Tone" : "\(count) tones"
         guard !outcomes.isEmpty else { return "\(noun) not sent: no result from the engine" }
         return outcomes.map { o in
-            o.error.map { "\(noun) failed (\(o.method.label)): \($0)" } ?? "\(noun) sent via \(o.method.label)"
+            o.error.map { "\(noun) failed using \(o.method.label): \($0)" } ?? "\(noun) sent using \(o.method.label)"
         }.joined(separator: " · ")
     }
     public func clearError() { lastError = nil }

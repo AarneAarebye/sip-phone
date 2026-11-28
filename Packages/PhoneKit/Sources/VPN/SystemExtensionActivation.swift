@@ -78,7 +78,7 @@ final class SystemExtensionActivation: NSObject, OSSystemExtensionRequestDelegat
         switch result {
         case .completed: .activated
         case .willCompleteAfterReboot: .rebootRequired
-        @unknown default: .failed("unknown activation result \(result.rawValue)")
+        @unknown default: .failed("Unknown activation result \(result.rawValue)")
         }
     }
 
@@ -88,11 +88,11 @@ final class SystemExtensionActivation: NSObject, OSSystemExtensionRequestDelegat
             return error.localizedDescription
         }
         switch code {
-        case .unsupportedParentBundleLocation: return "move SIP Phone to the Applications folder and relaunch it"
-        case .missingEntitlement: return "the app is not signed with the System Extension entitlement"
-        case .extensionNotFound: return "network extension missing from the app bundle"
-        case .codeSignatureInvalid: return "network extension signature is invalid"
-        case .authorizationRequired, .requestCanceled: return "network extension was not approved"
+        case .unsupportedParentBundleLocation: return "Move SIP Phone to the Applications folder, then relaunch it."
+        case .missingEntitlement: return "The app isn’t signed with the System Extension entitlement."
+        case .extensionNotFound: return "The network extension is missing from the app bundle."
+        case .codeSignatureInvalid: return "The network extension signature is invalid."
+        case .authorizationRequired, .requestCanceled: return "The network extension wasn’t approved."
         default: return "system extension error \(ns.code)"
         }
     }

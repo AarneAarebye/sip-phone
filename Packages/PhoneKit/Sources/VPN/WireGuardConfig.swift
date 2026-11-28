@@ -19,20 +19,20 @@ public enum WireGuardConfigCheck {
                 let key = line[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
                 sections[sections.count - 1].keys[key] = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
             } else {
-                throw VPNError.invalidConfig("unexpected line outside [Interface]/[Peer]")
+                throw VPNError.invalidConfig("Unexpected line outside [Interface] or [Peer] sections.")
             }
         }
         let interfaces = sections.filter { $0.name == "[interface]" }
         guard interfaces.count == 1, let iface = interfaces.first?.keys else {
-            throw VPNError.invalidConfig("needs exactly one [Interface] section")
+            throw VPNError.invalidConfig("The configuration must contain exactly one [Interface] section.")
         }
-        guard isKey(iface["privatekey"]) else { throw VPNError.invalidConfig("[Interface] PrivateKey missing or not a WireGuard key") }
-        guard iface["address"]?.isEmpty == false else { throw VPNError.invalidConfig("[Interface] Address missing") }
+        guard isKey(iface["privatekey"]) else { throw VPNError.invalidConfig("[Interface] PrivateKey is missing or isn’t a valid WireGuard key") }
+        guard iface["address"]?.isEmpty == false else { throw VPNError.invalidConfig("[Interface] Address is missing") }
         let peers = sections.filter { $0.name == "[peer]" }.map(\.keys)
-        guard !peers.isEmpty else { throw VPNError.invalidConfig("no [Peer] section") }
-        guard peers.allSatisfy({ isKey($0["publickey"]) }) else { throw VPNError.invalidConfig("[Peer] PublicKey missing or not a WireGuard key") }
+        guard !peers.isEmpty else { throw VPNError.invalidConfig("No [Peer] section") }
+        guard peers.allSatisfy({ isKey($0["publickey"]) }) else { throw VPNError.invalidConfig("[Peer] PublicKey is missing or isn’t a valid WireGuard key") }
         guard let endpoint = peers.compactMap({ $0["endpoint"] }).first(where: { $0.contains(":") }) else {
-            throw VPNError.invalidConfig("[Peer] Endpoint (host:port) missing")
+            throw VPNError.invalidConfig("[Peer] Endpoint (host:port) is missing")
         }
         return endpoint
     }

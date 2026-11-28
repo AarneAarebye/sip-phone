@@ -104,7 +104,7 @@ final class SplitTunnelConfigTests: XCTestCase {
     func testNoPeerIsAnError() {
         let text = config().components(separatedBy: "[Peer]")[0]
         XCTAssertThrowsError(try SplitTunnelConfig.rewrite(text, homeNetwork: nil)) { error in
-            XCTAssertEqual(error as? VPNError, .invalidConfig("no [Peer] section"))
+            XCTAssertEqual(error as? VPNError, .invalidConfig("No [Peer] section"))
         }
     }
 

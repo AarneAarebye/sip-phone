@@ -54,12 +54,12 @@ struct MainView: View {
         let (text, color): (String, Color) = switch core.connection {
         case .ready: ("Connected", .green)
         case .starting, .registering, .connectingVPN, .reconnecting: ("Connecting…", .orange)
-        case .authFailed: ("Login rejected – check Settings", .red)
+        case .authFailed: ("Login rejected — check Settings", .red)
         case .offline(let r): ("Offline: \(r)", .red)
         }
         HStack {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).font(.caption).lineLimit(2)
+            Text(text).font(.caption).lineLimit(6).fixedSize(horizontal: false, vertical: true)
             Spacer()
             if case .offline = core.connection { Button("Retry") { Task { await core.retry() } } }
         }.padding([.horizontal, .top], 8)

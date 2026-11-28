@@ -184,9 +184,9 @@ final class LivePhoneBook: PhoneBookService, PhoneBookEditing, @unchecked Sendab
             case .register:
                 try SMAppService.mainApp.register()
                 if SMAppService.mainApp.status == .requiresApproval {
-                    message = "Approve SIP Phone in System Settings > General > Login Items."
+                    message = "Allow SIP Phone in System Settings > General > Login Items."
                 } else if SMAppService.mainApp.status == .notFound {
-                    message = "Launch at login failed: the app was not found by the system."
+                    message = "Couldn’t enable launch at login: the system couldn’t find the app."
                 }
             case .unregister: try await SMAppService.mainApp.unregister()
             case .none: break

@@ -33,12 +33,12 @@ public enum SplitTunnelConfig {
         let home: String
         if let override, !override.trimmingCharacters(in: .whitespaces).isEmpty {
             guard let cidr = normalizedCIDR(override) else {
-                throw VPNError.invalidConfig("home network is not a valid CIDR (e.g. 192.168.65.0/24)")
+                throw VPNError.invalidConfig("The home network isn’t a valid CIDR range (for example, 192.168.65.0/24).")
             }
             home = cidr
         } else {
             guard let derived = homeNetwork(fromAddresses: interfaceAddresses(text)) else {
-                throw VPNError.invalidConfig("[Interface] Address missing or not an IP address")
+                throw VPNError.invalidConfig("[Interface] Address is missing or isn’t a valid IP address")
             }
             home = derived
         }
@@ -73,7 +73,7 @@ public enum SplitTunnelConfig {
             if !content.isEmpty { lastContent = out.count - 1 }
         }
         closePeer()
-        guard peers > 0 else { throw VPNError.invalidConfig("no [Peer] section") }
+        guard peers > 0 else { throw VPNError.invalidConfig("No [Peer] section") }
         return out.joined(separator: "\n")
     }
 

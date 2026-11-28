@@ -84,7 +84,7 @@ struct ContactsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
             }
             if allOff {
-                Text("All phone books are switched off — turn them on in Settings.")
+                Text("All phone books are turned off. Turn them on in Settings.")
                     .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
             List(filtered) { c in
@@ -137,8 +137,8 @@ struct ContactsView: View {
             }
         } message: { t in
             Text(t.mode == .move
-                 ? "It is created in \"\(t.target.name)\" first and only then removed from \"\(t.contact.phoneBook ?? "")\"."
-                 : "A copy is created in \"\(t.target.name)\"; the original stays.")
+                 ? "The contact will be added to \"\(t.target.name)\" before it’s removed from \"\(t.contact.phoneBook ?? "")\"."
+                 : "A copy will be added to \"\(t.target.name)\"; the original will remain.")
         }
     }
 
@@ -155,7 +155,7 @@ struct ContactsView: View {
             Divider()
             Button("Delete…", role: .destructive) { start { deleting = c } }
         } else if core.canEditPhoneBooks, c.phoneBookReadOnly {
-            Text("Read-only phone book")
+            Text("This phone book is read-only")
             let targets = TransferTargets.targets(for: c, books: core.phoneBooks, disabled: core.settings.disabledPhoneBooks)
             if !targets.isEmpty, !(c.entryID ?? "").isEmpty {
                 Menu("Copy to") { ForEach(targets) { b in Button(b.name) { start { transfer = Transfer(contact: c, target: b, mode: .copy) } } } }
@@ -201,7 +201,7 @@ struct ContactsView: View {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "Back up \"\(bookName)\" before changing it?"
-        alert.informativeText = "Changes are written to the FRITZ!Box straight away. A CSV file of this phone book lets you restore it by hand. This is asked once per phone book and session."
+        alert.informativeText = "Changes are saved to the FRITZ!Box immediately. A CSV file of this phone book lets you restore it by hand. You’ll be asked once per phone book during this session."
         alert.addButton(withTitle: "Back up…")
         alert.addButton(withTitle: "Continue without backup")
         alert.addButton(withTitle: "Cancel")

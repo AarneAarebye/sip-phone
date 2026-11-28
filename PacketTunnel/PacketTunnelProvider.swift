@@ -18,7 +18,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         // The config only arrives in the start options from SIP Phone (see TunnelConfigHandoff).
         guard let text = TunnelConfigHandoff.config(fromStartOptions: options) else {
             Self.log.error("Start without configuration (not started by SIP Phone)")
-            return completionHandler(Self.error("Start the VPN from SIP Phone"))
+            return completionHandler(Self.error("Start the VPN in SIP Phone"))
         }
         let config: TunnelConfiguration
         do { config = try TunnelConfiguration(fromWgQuickConfig: text, called: "FRITZ!Box") }

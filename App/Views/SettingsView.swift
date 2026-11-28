@@ -51,13 +51,13 @@ struct SettingsView: View {
             }
             Section("Certificate") {
                 HStack {
-                    Text(hasPin ? "The FRITZ!Box certificate is pinned." : "No certificate pinned yet.").font(.caption)
+                    Text(hasPin ? "The FRITZ!Box certificate has been pinned." : "No certificate pinned yet.").font(.caption)
                     Spacer()
                     Button("Forget pinned certificate") {
                         Task { await env.forgetPinnedCertificate(); hasPin = env.hasPinnedCertificate }
                     }.disabled(!hasPin)
                 }
-                Text("Only after replacing or resetting your FRITZ!Box. The next connection's certificate is trusted.").font(.caption2)
+                Text("Use this only after replacing or resetting your FRITZ!Box. The certificate presented on the next connection will be trusted.").font(.caption2)
             }
             Section("Diagnostics") {
                 HStack {
@@ -74,7 +74,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Text("Uses the saved settings and Keychain password. The result contains no user name or password.").font(.caption2)
+                Text("Uses the saved settings and the password stored in Keychain. The result contains no username or password.").font(.caption2)
                 if let loginReport {
                     Text(loginReport).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
@@ -84,12 +84,12 @@ struct SettingsView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("In-band is the only method that reaches the phone on the FRITZ!Box 6591 Cable. RFC 2833 and SIP INFO are kept for other setups.")
-                    Text("Takes effect after Save, also during a call. The in-call keypad shows the result of each press.")
+                    Text("Takes effect after you select Save, including during a call. The in-call keypad shows the result of each press.")
                 }.font(.caption2)
                 Picker("Media address in calls", selection: $s.mediaAddressMode) {
                     ForEach(MediaAddressMode.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                Text("For calls over the VPN without audio. Which address the call offers the FRITZ!Box for the audio. Takes effect for the next registration or call after Save (not during a live call). \"Bind media to the tunnel interface\" falls back to Automatic while the VPN is down. Compare the result in the log (category media).").font(.caption2)
+                Text("For calls over the VPN without audio. The address the call offers the FRITZ!Box for audio. Takes effect after you select Save, for the next registration or call. It doesn’t affect a call already in progress. \"Bind media to the tunnel interface\" switches to Automatic while the VPN is down. Compare the result in the log (category media).").font(.caption2)
                 Text("Last call: \(env.core.lastCallMedia ?? "no call audio yet")")
                     .font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
@@ -111,7 +111,7 @@ struct SettingsView: View {
                             }))
                     }
                 }
-                Text("Switched-off phone books are hidden in Contacts and not used to show caller names.").font(.caption2)
+                Text("Phone books that are turned off are hidden in Contacts and aren’t used to display caller names.").font(.caption2)
             }
             Section("VPN (WireGuard)") {
                 if wgStored && !replacingWG {
@@ -130,8 +130,8 @@ struct SettingsView: View {
                         storedCaption(false)
                     }
                 }
-                Toggle("Only send home-network traffic through the VPN (recommended)", isOn: $s.splitTunnel)
-                Text("The app starts the VPN by itself when you are away and stops it when you are back home. With this on, only the home network uses the VPN; everything else keeps your normal connection. Takes effect the next time the VPN starts.").font(.caption2)
+                Toggle("Send only home-network traffic through the VPN (recommended)", isOn: $s.splitTunnel)
+                Text("The app automatically starts the VPN when you’re away and stops it when you’re back home. When this is on, only traffic to your home network uses the VPN; all other traffic uses your regular connection. Takes effect the next time the VPN starts.").font(.caption2)
                 if s.splitTunnel {
                     TextField("Home network (CIDR)", text: $s.homeNetworkCIDR, prompt: Text("automatic, e.g. 192.168.65.0/24"))
                     Text("Leave empty to use the /24 network of the WireGuard Address.").font(.caption2)
@@ -147,7 +147,7 @@ struct SettingsView: View {
                 let cidr = s.homeNetworkCIDR.trimmingCharacters(in: .whitespaces)
                 if !cidr.isEmpty {
                     guard let normalized = SplitTunnelConfig.normalizedCIDR(cidr) else {
-                        saveError = "Home network must be a network in CIDR form, e.g. 192.168.65.0/24."
+                        saveError = "Enter the home network in CIDR format, for example, 192.168.65.0/24."
                         return
                     }
                     s.homeNetworkCIDR = normalized

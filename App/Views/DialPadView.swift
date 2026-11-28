@@ -17,8 +17,8 @@ enum MicAccess { case authorized, denied, restricted }
     var outgoing: MicAccess?
 
     static func message(for a: MicAccess) -> String {
-        a == .restricted ? "Microphone access is restricted on this Mac (e.g. by a profile), so calls cannot be made."
-                         : "Microphone access needed to make or answer calls."
+        a == .restricted ? "Microphone access is restricted on this Mac (for example, by a profile), so you can’t make calls."
+                         : "Microphone access is required to make or answer calls."
     }
 }
 
@@ -101,7 +101,7 @@ private struct ZeroKey: View {
             })
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("0")
-            .accessibilityHint("Long press for plus")
+            .accessibilityHint("Long-press to enter a plus sign")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onKey("0") }
     }

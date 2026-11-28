@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>13</string>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>Connects SIP Phone to your FRITZ!Box over WireGuard when you are away from home.</string>
+	<string>Connects SIP Phone to your FRITZ!Box over WireGuard when you’re away from home.</string>
 	<key>NetworkExtension</key>
 	<dict>
 		<key>NEMachServiceName</key>
